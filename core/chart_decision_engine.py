@@ -60,9 +60,9 @@ class ChartDecisionEngine:
         # 6. One Categorical + Multiple Numeric
         recommendations.extend(self._decide_cat_multi_num(profile))
 
-        # Sort by priority and limit to MAX_CHARTS_TO_GENERATE
+        # Sort by priority
         recommendations.sort(key=lambda x: x.priority)
-        return recommendations[:MAX_CHARTS_TO_GENERATE]
+        return recommendations
 
     def _decide_single_numeric(self, profile: DataProfile) -> List[ChartRecommendation]:
         """Single numeric variable: Histogram, Density"""

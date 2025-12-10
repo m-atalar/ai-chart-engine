@@ -221,56 +221,117 @@ def main():
     st.success(f"✅ {len(recommendations)} grafik önerisi hazırlandı")
 
     # ============================================
-    # 6. GENERATE CHARTS
+    # 6. CHART SELECTION UI
+    # ============================================
+    st.subheader("📊 Grafik Seçimi")
+    
+    total_recs = len(recommendations)
+    st.info(f"Analysis complete! Found {total_recs} possible charts based on your data.")
+
+    # Convert recommendations to a display-friendly format
+    rec_data = []
+    for i, rec in enumerate(recommendations):
+        rec_data.append({
+            "Select": i < 10,  # Default select top 10
+            "Category": rec.category,
+            "Type": rec.chart_type.upper(),
+            "Description": rec.description,
+            "ID": i
+        })
+    
+    rec_df = pd.DataFrame(rec_data)
+
+    # Allow user to edit selection
+    edited_df = st.data_editor(
+        rec_df,
+        column_config={
+            "Select": st.column_config.CheckboxColumn(
+                "Seç",
+                help="Oluşturulacak grafikleri seçin",
+                default=False,
+            ),
+            "Category": st.column_config.TextColumn("Kategori", disabled=True),
+            "Type": st.column_config.TextColumn("Tür", disabled=True),
+            "Description": st.column_config.TextColumn("Açıklama", disabled=True),
+            "ID": None # Hide ID
+        },
+        disabled=["Category", "Type", "Description"],
+        hide_index=True,
+        use_container_width=True,
+        height=400
+    )
+
+    # Get selected indices
+    selected_indices = edited_df[edited_df["Select"]]["ID"].tolist()
+    selected_recs = [recommendations[i] for i in selected_indices]
+
+    st.write(f"**{len(selected_recs)}** grafik seçildi.")
+
+    if not st.button("🚀 Grafikleri Oluştur", type="primary"):
+        return
+
+    # ============================================
+    # 7. GENERATE CHARTS
     # ============================================
     st.subheader("🎨 Grafikler")
     st.markdown("---")
 
-    for i, rec in enumerate(recommendations, 1):
-        st.markdown(f"### {i}. {rec.category} - {rec.chart_type.upper()}")
+    progress_bar = st.progress(0)
+    
+    for idx, rec in enumerate(selected_recs, 1):
+        # Update progress
+        progress_bar.progress(idx / len(selected_recs))
+        
+        st.markdown(f"### {idx}. {rec.category} - {rec.chart_type.upper()}")
         st.markdown(f"*{rec.description}*")
 
         # Generate chart
-        with st.spinner(f"{rec.chart_type} oluşturuluyor..."):
-            try:
-                # Prepare data for R
-                # Determine which columns to use
-                if isinstance(rec.columns.get("numeric_cols"), list):
-                    # Multi-numeric case
-                    cols_needed = rec.columns["numeric_cols"]
-                else:
-                    # Single/multiple columns
-                    cols_needed = [v for v in rec.columns.values() if isinstance(v, str)]
+        # with st.spinner(f"{rec.chart_type} oluşturuluyor..."): # Spinner inside loop causes UI jumpiness, reduced to simple status
+        status_text = st.empty()
+        status_text.text(f"⏳ Oluşturuluyor: {rec.chart_type}...")
+        
+        try:
+            # Prepare data for R
+            # Determine which columns to use
+            if isinstance(rec.columns.get("numeric_cols"), list):
+                # Multi-numeric case
+                cols_needed = rec.columns["numeric_cols"]
+            else:
+                # Single/multiple columns
+                cols_needed = [v for v in rec.columns.values() if isinstance(v, str)]
 
-                data_path = file_manager.prepare_data_for_r(df, cols_needed)
+            data_path = file_manager.prepare_data_for_r(df, cols_needed)
 
-                # Generate output filename
-                output_filename = file_manager.generate_chart_filename(rec.chart_type, rec.columns)
-                output_path = file_manager.get_chart_path(output_filename)
+            # Generate output filename
+            output_filename = file_manager.generate_chart_filename(rec.chart_type, rec.columns)
+            output_path = file_manager.get_chart_path(output_filename)
 
-                # Get R code
-                r_code = get_r_code_from_recommendation(rec)
+            # Get R code
+            r_code = get_r_code_from_recommendation(rec)
 
-                if r_code is None:
-                    continue
+            if r_code is None:
+                status_text.error("Şablon bulunamadı")
+                continue
 
-                # Execute R
-                result = r_executor.execute(r_code, data_path, output_path)
+            # Execute R
+            result = r_executor.execute(r_code, data_path, output_path)
 
-                # Display result
-                if result.success:
-                    st.image(output_path, use_column_width=True)
-                    st.caption(f"✅ Başarıyla oluşturuldu ({result.execution_time:.2f}s)")
-                else:
-                    st.error(f"❌ Grafik oluşturulamadı: {result.error_message}")
+            # Display result
+            if result.success:
+                st.image(output_path, use_column_width=True)
+                status_text.caption(f"✅ Başarıyla oluşturuldu ({result.execution_time:.2f}s)")
+            else:
+                status_text.error(f"❌ Grafik oluşturulamadı: {result.error_message}")
+                with st.expander("🐛 R Hata Detayları"):
+                    st.code(result.stderr)
 
-                    with st.expander("🐛 R Hata Detayları"):
-                        st.code(result.stderr)
-
-            except Exception as e:
-                st.error(f"❌ Hata: {str(e)}")
+        except Exception as e:
+            status_text.error(f"❌ Hata: {str(e)}")
 
         st.markdown("---")
+    
+    progress_bar.empty()
+    st.success("Tüm işlemler tamamlandı!")
 
     # Cleanup temp files
     file_manager.cleanup_temp_files(older_than_hours=1)
