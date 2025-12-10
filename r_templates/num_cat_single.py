@@ -5,7 +5,7 @@ Numeric + Categorical (Single Observation) Templates - Bar, Lollipop, Treemap
 from r_templates.base_template import BASE_R_CODE
 
 
-def get_barplot_code(x_col: str, y_col: str, title: str = "Bar Plot") -> str:
+def get_barplot_code(x: str, y: str, title: str = "Bar Plot") -> str:
     """Generate R code for Barplot"""
     return BASE_R_CODE + f'''
 # ============================================
@@ -14,22 +14,22 @@ def get_barplot_code(x_col: str, y_col: str, title: str = "Bar Plot") -> str:
 
 # Filter and sort data
 plot_data <- data %>%
-    filter(!is.na({y_col})) %>%
-    arrange(desc({y_col})) %>%
+    filter(!is.na(`{y}`)) %>%
+    arrange(desc(`{y}`)) %>%
     head(20) %>%
-    mutate({x_col} = factor({x_col}, levels = {x_col}))
+    mutate(`{x}` = factor(`{x}`, levels = `{x}`))
 
-ggplot(plot_data, aes(x = {x_col}, y = {y_col})) +
+ggplot(plot_data, aes(x = `{x}`, y = `{y}`)) +
     geom_bar(stat = "identity", fill = MAIN_COLOR) +
     coord_flip() +
     ggtitle("{title}") +
-    xlab("{x_col}") +
-    ylab("{y_col}") +
+    xlab("{x}") +
+    ylab("{y}") +
     theme_minimal()
 '''
 
 
-def get_lollipop_code(x_col: str, y_col: str, title: str = "Lollipop Chart") -> str:
+def get_lollipop_code(x: str, y: str, title: str = "Lollipop Chart") -> str:
     """Generate R code for Lollipop"""
     return BASE_R_CODE + f'''
 # ============================================
@@ -38,18 +38,18 @@ def get_lollipop_code(x_col: str, y_col: str, title: str = "Lollipop Chart") -> 
 
 # Filter and sort data
 plot_data <- data %>%
-    filter(!is.na({y_col})) %>%
-    arrange(desc({y_col})) %>%
+    filter(!is.na(`{y}`)) %>%
+    arrange(desc(`{y}`)) %>%
     head(20) %>%
-    mutate({x_col} = factor({x_col}, levels = {x_col}))
+    mutate(`{x}` = factor(`{x}`, levels = `{x}`))
 
-ggplot(plot_data, aes(x = {x_col}, y = {y_col})) +
-    geom_segment(aes(x = {x_col}, xend = {x_col}, y = 0, yend = {y_col}), color = "grey") +
+ggplot(plot_data, aes(x = `{x}`, y = `{y}`)) +
+    geom_segment(aes(x = `{x}`, xend = `{x}`, y = 0, yend = `{y}`), color = "grey") +
     geom_point(size = 3, color = MAIN_COLOR) +
     coord_flip() +
     ggtitle("{title}") +
-    xlab("{x_col}") +
-    ylab("{y_col}") +
+    xlab("{x}") +
+    ylab("{y}") +
     theme_minimal()
 '''
 

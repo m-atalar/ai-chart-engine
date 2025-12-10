@@ -5,7 +5,7 @@ Time Series Templates - Line Plot, Area Plot, Connected Scatter
 from r_templates.base_template import BASE_R_CODE
 
 
-def get_line_plot_code(x_col: str, y_col: str, title: str = "Line Plot") -> str:
+def get_line_plot_code(x: str, y: str, title: str = "Line Plot") -> str:
     """Generate R code for Line Plot"""
     return BASE_R_CODE + f'''
 # ============================================
@@ -13,18 +13,18 @@ def get_line_plot_code(x_col: str, y_col: str, title: str = "Line Plot") -> str:
 # ============================================
 
 # Sort data by x column
-data <- data[order(data${x_col}), ]
+data <- data[order(data$`{x}`), ]
 
-ggplot(data, aes(x = {x_col}, y = {y_col})) +
+ggplot(data, aes(x = `{x}`, y = `{y}`)) +
     geom_line(color = MAIN_COLOR, size = 1) +
     ggtitle("{title}") +
-    xlab("{x_col}") +
-    ylab("{y_col}") +
+    xlab("{x}") +
+    ylab("{y}") +
     theme_minimal()
 '''
 
 
-def get_area_plot_code(x_col: str, y_col: str, title: str = "Area Plot") -> str:
+def get_area_plot_code(x: str, y: str, title: str = "Area Plot") -> str:
     """Generate R code for Area Plot"""
     return BASE_R_CODE + f'''
 # ============================================
@@ -32,14 +32,14 @@ def get_area_plot_code(x_col: str, y_col: str, title: str = "Area Plot") -> str:
 # ============================================
 
 # Sort data by x column
-data <- data[order(data${x_col}), ]
+data <- data[order(data$`{x}`), ]
 
-ggplot(data, aes(x = {x_col}, y = {y_col})) +
+ggplot(data, aes(x = `{x}`, y = `{y}`)) +
     geom_area(fill = MAIN_COLOR, alpha = 0.5) +
     geom_line(color = MAIN_COLOR, size = 0.8) +
     ggtitle("{title}") +
-    xlab("{x_col}") +
-    ylab("{y_col}") +
+    xlab("{x}") +
+    ylab("{y}") +
     theme_minimal()
 '''
 

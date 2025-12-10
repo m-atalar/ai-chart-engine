@@ -6,7 +6,7 @@ from r_templates.base_template import BASE_R_CODE
 from typing import List
 
 
-def get_parallel_coordinates_code(cat_col: str, numeric_cols: List[str], title: str = "Parallel Coordinates") -> str:
+def get_parallel_coordinates_code(cat: str, numeric_cols: List[str], title: str = "Parallel Coordinates") -> str:
     """Generate R code for Parallel Coordinates"""
     cols_r = ', '.join([f'"{col}"' for col in numeric_cols])
 
@@ -19,12 +19,12 @@ suppressPackageStartupMessages(library(GGally))
 
 # Select columns
 numeric_cols <- c({cols_r})
-plot_data <- data[, c("{cat_col}", numeric_cols)]
+plot_data <- data[, c("{cat}", numeric_cols)]
 
 # Create parallel coordinates plot
 ggparcoord(plot_data,
     columns = 2:ncol(plot_data),
-    groupColumn = "{cat_col}",
+    groupColumn = "{cat}",
     showPoints = TRUE,
     alphaLines = 0.3
 ) +

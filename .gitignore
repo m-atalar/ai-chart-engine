@@ -24,7 +24,7 @@ wheels/
 *.egg
 
 # Streamlit
-.streamlit/
+# .streamlit/
 
 # Output files (generated charts and temp data)
 output/charts/*.png

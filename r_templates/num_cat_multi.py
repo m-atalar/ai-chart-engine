@@ -5,20 +5,20 @@ Numeric + Categorical (Multiple Observations) Templates - Boxplot, Violin, Ridge
 from r_templates.base_template import BASE_R_CODE
 
 
-def get_boxplot_code(x_col: str, y_col: str, title: str = "Box Plot") -> str:
+def get_boxplot_code(x: str, y: str, title: str = "Box Plot") -> str:
     """Generate R code for Boxplot"""
     return BASE_R_CODE + f'''
 # ============================================
 # BOXPLOT
 # ============================================
 
-ggplot(data, aes(x = {x_col}, y = {y_col}, fill = {x_col})) +
+ggplot(data, aes(x = `{x}`, y = `{y}`, fill = `{x}`)) +
     geom_boxplot() +
     scale_fill_viridis(discrete = TRUE) +
     geom_jitter(color = "grey", size = 0.7, alpha = 0.3) +
     ggtitle("{title}") +
-    xlab("{x_col}") +
-    ylab("{y_col}") +
+    xlab("{x}") +
+    ylab("{y}") +
     theme_minimal() +
     theme(
         legend.position = "none",
@@ -27,20 +27,20 @@ ggplot(data, aes(x = {x_col}, y = {y_col}, fill = {x_col})) +
 '''
 
 
-def get_violin_code(x_col: str, y_col: str, title: str = "Violin Plot") -> str:
+def get_violin_code(x: str, y: str, title: str = "Violin Plot") -> str:
     """Generate R code for Violin Plot"""
     return BASE_R_CODE + f'''
 # ============================================
 # VIOLIN PLOT
 # ============================================
 
-ggplot(data, aes(x = {x_col}, y = {y_col}, fill = {x_col})) +
+ggplot(data, aes(x = `{x}`, y = `{y}`, fill = `{x}`)) +
     geom_violin(width = 1.0) +
     geom_boxplot(width = 0.1, color = "grey", alpha = 0.2) +
     scale_fill_viridis(discrete = TRUE) +
     ggtitle("{title}") +
-    xlab("{x_col}") +
-    ylab("{y_col}") +
+    xlab("{x}") +
+    ylab("{y}") +
     theme_minimal() +
     theme(
         legend.position = "none",
